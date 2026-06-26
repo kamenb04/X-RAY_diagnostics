@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero compact">
+  <div>
+    <p class="eyebrow">Model training</p>
+    <h1>Add labeled images as your dataset grows</h1>
+    <p class="lead">
+      Each image is stored under the selected diagnosis and used to refresh the classifier.
+    </p>
+  </div>
+  <div class="status-panel">
+    Active classes: {{ trained_labels|length if is_trained else 0 }}
+  </div>
+</section>
+
+<section class="workspace">
+  <form class="panel" method="post" enctype="multipart/form-data">
+    <h2>Add image</h2>
+    <label>
+      <span>Diagnosis</span>
+      <input type="text" name="diagnosis" list="diagnoses" placeholder="Example: Pneumonia" required>
+      <datalist id="diagnoses">
+        {% for label in labels %}
+          <option value="{{ label }}"></option>
+        {% endfor %}
+      </datalist>
+    </label>
+    <label>
+      <span>Training image</span>
+      <input type="file" name="training_xray" accept="image/*" required>
+    </label>
+    <button type="submit">Add and retrain</button>
+    <p class="hint">The first training run requires images from at least two different diagnoses.</p>
+  </form>
+
+  <form class="panel" method="post" action="{{ url_for('train_dataset') }}">
+    <h2>Train from folder</h2>
+    <p class="hint">
+      Put files into folders like <code>data/training/Diagnosis/image.png</code>.
+    </p>
+    <button type="submit">Update model from dataset</button>
+    {% if report %}
+      <div class="report">
+        <b>Last training run</b>
+        <span>Images: {{ report.samples }}</span>
+        <span>Classes: {{ report.classes }}</span>
+      </div>
+    {% endif %}
+  </form>
+</section>
+
+<section class="panel full">
+  <h2>Current labels</h2>
+  <div class="label-list">
+    {% for label in labels %}
+      <span>{{ label }}</span>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

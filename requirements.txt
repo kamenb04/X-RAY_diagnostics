@@ -1,0 +1,5 @@
+Flask>=3.0
+Pillow>=10.4
+numpy>=2.1
+scikit-learn>=1.6
+joblib>=1.4

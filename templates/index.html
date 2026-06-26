@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">X-ray image analysis</p>
+    <h1>Probable diagnosis and alternative probabilities</h1>
+    <p class="lead">
+      Upload a chest X-ray. The application will process the image and show ranked diagnostic probabilities.
+    </p>
+  </div>
+  <div class="status-panel">
+    <span class="status-dot {{ 'ready' if is_trained else 'empty' }}"></span>
+    {% if is_trained %}
+      Model trained. Classes: {{ trained_labels|length }}
+    {% else %}
+      Model is waiting for training data
+    {% endif %}
+  </div>
+</section>
+
+<section class="workspace">
+  <form class="panel" method="post" enctype="multipart/form-data">
+    <h2>New analysis</h2>
+    <label>
+      <span>X-ray image</span>
+      <input type="file" name="xray" accept="image/*" required>
+    </label>
+    <button type="submit">Analyze image</button>
+    <p class="hint">The result is a probabilistic aid and does not replace a medical conclusion.</p>
+  </form>
+
+  <section class="panel result-panel">
+    <h2>Result</h2>
+    {% if prediction %}
+      <div class="diagnosis">
+        <span>Most likely</span>
+        <strong>{{ prediction.diagnosis }}</strong>
+        <em>{{ prediction.confidence }}%</em>
+      </div>
+      <div class="probabilities">
+        {% for item in prediction.probabilities %}
+          <div class="probability-row">
+            <div class="row-label">
+              <span>{{ item.diagnosis }}</span>
+              <b>{{ item.probability }}%</b>
+            </div>
+            <div class="bar"><i style="width: {{ item.probability }}%"></i></div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty-state">Diagnostic probabilities will appear here after image upload.</p>
+    {% endif %}
+  </section>
+</section>
+
+{% if image_url %}
+  <section class="image-preview">
+    <h2>Uploaded image</h2>
+    <img src="{{ image_url }}" alt="Uploaded X-ray image">
+  </section>
+{% endif %}
+{% endblock %}
